@@ -164,6 +164,24 @@ dialog h3 { font-size: 19px; margin: 0 0 4px; font-weight: 700; }
   backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
   display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
 .modal { width: 100%; max-width: 460px; margin-top: 0; }
+/* ---- modal fit: never taller than the viewport (2026-12-19 fix) ----
+   The delegate / undelegate / redelegate bodies are ~830-890px tall,
+   taller than many phone viewports; centred with no max-height, the
+   action buttons were clipped off-screen (only 「やめる」 visible, the
+   execute button below the fold and unreachable). Cap the modal at the
+   viewport height, scroll the body internally, and keep the title,
+   button row and status line outside the scroll area so both buttons
+   are always visible. dvh tracks the mobile URL bar / keyboard. */
+.modal.card { display: flex; flex-direction: column; margin-top: 0;
+  max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); }
+.modal > h2, .modal > .row, .modal > .status { flex: none; }
+#modalBody { flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding-inline-end: 2px; }
+.modal > .status { margin: 10px 0 0; }
+.modal > .status:empty { display: none; }
+dialog { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px);
+  overflow-y: auto; }
 input.amount, select.target { width: 100%; padding: 16px 18px; border: 1px solid var(--line);
   background: var(--panel); border-radius: 20px;
   color: var(--text); font-size: 20px; font-weight: 600; margin: 6px 0;
